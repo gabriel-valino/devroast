@@ -1,65 +1,193 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { CodeEditor } from "@/components/ui/code-editor";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Toggle, ToggleLabel } from "@/components/ui/toggle";
+
+const sampleCode = `function calculateTotal(items) {
+  var total = 0;
+  for (var i = 0; i < items.length; i++) {
+    total = total + items[i].price;
+  }
+
+  if (total > 100) {
+    console.log("discount applied");
+    total = total * 0.9;
+  }
+
+  // TODO: handle tax calculation
+  // TODO: handle currency conversion
+
+  return total;
+}`;
+
+const leaderboardData = [
+  {
+    rank: 1,
+    score: 1.2,
+    code: [
+      'eval(prompt("enter code"))',
+      "document.write(response)",
+      "// trust the user lol",
+    ],
+    lang: "javascript",
+  },
+  {
+    rank: 2,
+    score: 1.8,
+    code: [
+      "if (x == true) { return true; }",
+      "else if (x == false) { return false; }",
+      "else { return !false; }",
+    ],
+    lang: "typescript",
+  },
+  {
+    rank: 3,
+    score: 2.1,
+    code: ["SELECT * FROM users WHERE 1=1", "-- TODO: add authentication"],
+    lang: "sql",
+  },
+];
+
+export default function HomePage() {
+  const [code, setCode] = useState(sampleCode);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex flex-col items-center gap-8 px-10 pb-20 pt-20">
+      <section className="flex flex-col items-center gap-3">
+        <h1 className="flex items-center gap-3 font-bold text-4xl">
+          <span className="text-emerald-500">$</span>
+          <span>paste your code. get roasted.</span>
+        </h1>
+        <p className="font-sans text-sm text-text-secondary">
+          {
+            "// drop your code below and we'll rate it — brutally honest or full roast mode"
+          }
+        </p>
+      </section>
+
+      <div className="w-full max-w-195 overflow-hidden border border-border-primary bg-bg-input">
+        <div className="flex h-10 items-center gap-2 border-border-primary border-b px-4">
+          <span className="size-3 rounded-full bg-red-500" />
+          <span className="size-3 rounded-full bg-amber-500" />
+          <span className="size-3 rounded-full bg-emerald-500" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <CodeEditor value={code} onChange={setCode} />
+      </div>
+
+      <div className="flex w-full max-w-195 items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Toggle defaultChecked>
+              <ToggleLabel>roast mode</ToggleLabel>
+            </Toggle>
+          <span className="font-sans text-[12px] text-text-tertiary">
+            {"// maximum sarcasm enabled"}
+          </span>
         </div>
-      </main>
-    </div>
+        <Button
+          variant="primary"
+          disabled={!code.trim()}
+          className="disabled:cursor-not-allowed"
+        >
+          $ roast_my_code
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-6 text-[12px] text-text-tertiary">
+        <span className="font-sans">2,847 codes roasted</span>
+        <span>·</span>
+        <span className="font-sans">avg score: 4.2/10</span>
+      </div>
+
+      <div className="h-8" />
+
+      <section className="flex w-full max-w-240 flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-emerald-500 text-sm">{"//"} </span>
+            <span className="font-bold text-sm">shame_leaderboard</span>
+          </div>
+          <Link
+            href="/leaderboard"
+            className="border border-border-primary px-3 py-1.5 text-xs text-text-secondary transition-colors hover:text-text-primary"
+          >
+            $ view_all &gt;&gt;
+          </Link>
+        </div>
+        <p className="font-sans text-[13px] text-text-tertiary">
+          {"// the worst code on the internet, ranked by shame"}
+        </p>
+
+        <div className="overflow-hidden border border-border-primary">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-bg-surface hover:bg-bg-surface">
+                <TableHead className="w-12">#</TableHead>
+                <TableHead className="w-16">score</TableHead>
+                <TableHead>code</TableHead>
+                <TableHead className="w-24 text-right">lang</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {leaderboardData.map((row) => (
+                <TableRow key={row.rank}>
+                  <TableCell
+                    className={
+                      row.rank === 1 ? "text-amber-500" : "text-text-secondary"
+                    }
+                  >
+                    {row.rank}
+                  </TableCell>
+                  <TableCell className="font-bold text-red-500">
+                    {row.score}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-0.5">
+                      {row.code.map((line) => (
+                        <span
+                          key={line}
+                          className={
+                            line.startsWith("//") || line.startsWith("--")
+                              ? "text-[12px] text-[#8B8B8B]"
+                              : "text-[12px] text-text-primary"
+                          }
+                        >
+                          {line}
+                        </span>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right text-text-secondary">
+                    {row.lang}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        <p className="text-center font-sans text-[12px] text-text-tertiary">
+          showing top 3 of 2,847 ·{" "}
+          <Link
+            href="/leaderboard"
+            className="transition-colors hover:text-text-primary"
+          >
+            view full leaderboard &gt;&gt;
+          </Link>
+        </p>
+      </section>
+    </main>
   );
 }

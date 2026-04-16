@@ -1,26 +1,218 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-mono:
+		var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+		Consolas, "Liberation Mono", "Courier New", monospace;
+	--font-sans:
+		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+		Roboto, "Helvetica Neue", Arial, sans-serif;
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-success: var(--color-success);
+	--color-success-foreground: var(--color-success-foreground);
+	--color-warning: var(--color-warning);
+	--color-warning-foreground: var(--color-warning-foreground);
+	--color-error: var(--color-error);
+	--color-error-foreground: var(--color-error-foreground);
+	--color-info: var(--color-info);
+	--color-info-foreground: var(--color-info-foreground);
+
+	--color-amber-accent: #f59e0b;
+	--color-blue-accent: #3b82f6;
+	--color-green-accent: #10b981;
+	--color-orange-accent: #f97316;
+	--color-red-accent: #ef4444;
+	--color-cyan-accent: #06b6d4;
+	--color-green-primary: #22c55e;
+
+	--color-bg-page: var(--bg-page);
+	--color-bg-surface: var(--bg-surface);
+	--color-bg-elevated: var(--bg-elevated);
+	--color-bg-input: var(--bg-input);
+
+	--color-border-primary: var(--border-primary);
+	--color-border-secondary: var(--border-secondary);
+	--color-border-focus: var(--border-focus);
+
+	--color-text-primary: var(--text-primary);
+	--color-text-secondary: var(--text-secondary);
+	--color-text-tertiary: var(--text-tertiary);
+	--color-text-muted: var(--text-muted);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	--color-syn-function: var(--syn-function);
+	--color-syn-keyword: var(--syn-keyword);
+	--color-syn-number: var(--syn-number);
+	--color-syn-operator: var(--syn-operator);
+	--color-syn-property: var(--syn-property);
+	--color-syn-string: var(--syn-string);
+	--color-syn-type: var(--syn-type);
+	--color-syn-variable: var(--syn-variable);
+
+	--radius-none: 0px;
+	--radius-m: 16px;
+	--radius-pill: 999px;
+
+	--spacing-xs: 4px;
+	--spacing-sm: 8px;
+	--spacing-md: 16px;
+	--spacing-lg: 24px;
+	--spacing-xl: 40px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+	--background: #f2f3f0;
+	--foreground: #111111;
+
+	--primary: #ff8400;
+	--primary-foreground: #111111;
+
+	--secondary: #e7e8e5;
+	--secondary-foreground: #111111;
+
+	--accent: #f2f3f0;
+	--accent-foreground: #111111;
+
+	--muted: #f2f3f0;
+	--muted-foreground: #666666;
+
+	--card: #ffffff;
+	--card-foreground: #111111;
+
+	--popover: #ffffff;
+	--popover-foreground: #111111;
+
+	--destructive: #d93c15;
+	--border: #cbccc9;
+	--input: #cbccc9;
+	--ring: #666666;
+
+	--color-success: #dfe6e1;
+	--color-success-foreground: #004d1a;
+	--color-warning: #e9e3d8;
+	--color-warning-foreground: #804200;
+	--color-error: #e5dcda;
+	--color-error-foreground: #8c1c00;
+	--color-info: #dfdfe6;
+	--color-info-foreground: #000066;
+
+	--bg-page: #0a0a0a;
+	--bg-surface: #0f0f0f;
+	--bg-elevated: #1a1a1a;
+	--bg-input: #111111;
+
+	--border-primary: #2a2a2a;
+	--border-secondary: #252525;
+	--border-focus: #10b981;
+
+	--text-primary: #fafafa;
+	--text-secondary: #6b7280;
+	--text-tertiary: #4b5563;
+	--text-muted: #525252;
+
+	--sidebar: #e7e8e5;
+	--sidebar-foreground: #666666;
+	--sidebar-accent: #cbccc9;
+	--sidebar-accent-foreground: #18181b;
+	--sidebar-border: #cbccc9;
+	--sidebar-primary: #18181b;
+	--sidebar-primary-foreground: #fafafa;
+	--sidebar-ring: #71717a;
+
+	--syn-function: #61afef;
+	--syn-keyword: #c678dd;
+	--syn-number: #d19a66;
+	--syn-operator: #abb2bf;
+	--syn-property: #98c379;
+	--syn-string: #e5c07b;
+	--syn-type: #e5c07b;
+	--syn-variable: #e06c75;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+.dark {
+	--background: #111111;
+	--foreground: #ffffff;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+	--primary: #ff8400;
+	--primary-foreground: #111111;
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+	--secondary: #2e2e2e;
+	--secondary-foreground: #ffffff;
+
+	--accent: #111111;
+	--accent-foreground: #f2f3f0;
+
+	--muted: #2e2e2e;
+	--muted-foreground: #b8b9b6;
+
+	--card: #1a1a1a;
+	--card-foreground: #ffffff;
+
+	--popover: #1a1a1a;
+	--popover-foreground: #ffffff;
+
+	--destructive: #ff5c33;
+	--border: #2e2e2e;
+	--input: #2e2e2e;
+	--ring: #666666;
+
+	--color-success: #222924;
+	--color-success-foreground: #b6ffce;
+	--color-warning: #291c0f;
+	--color-warning-foreground: #ff8400;
+	--color-error: #24100b;
+	--color-error-foreground: #ff5c33;
+	--color-info: #222229;
+	--color-info-foreground: #b2b2ff;
+
+	--sidebar: #18181b;
+	--sidebar-foreground: #fafafa;
+	--sidebar-accent: #2a2a30;
+	--sidebar-accent-foreground: #fafafa;
+	--sidebar-border: #ffffff1a;
+
+	--syn-function: #ffc799;
+	--syn-keyword: #a0a0a0;
+	--syn-number: #ffc799;
+	--syn-operator: #a0a0a0;
+	--syn-property: #a0a0a0;
+	--syn-string: #99ffe4;
+	--syn-type: #ffc799;
+	--syn-variable: #ffffff;
 }
