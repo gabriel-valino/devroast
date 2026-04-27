@@ -81,7 +81,9 @@ const CODE_SNIPPETS: Record<string, string[]> = {
 	shell: [
 		`#!/bin/bash\nfor f in *.txt; do\n  echo "Processing $f"\n  wc -l "$f"\ndone`,
 	],
-	json: [`{\n  "name": "devroast",\n  "version": "1.0.0",\n  "private": true\n}`],
+	json: [
+		`{\n  "name": "devroast",\n  "version": "1.0.0",\n  "private": true\n}`,
+	],
 	yaml: [`name: devroast\nversion: 1.0.0\nservices:\n  web:\n    port: 3000`],
 };
 
@@ -230,7 +232,10 @@ async function seed() {
 		const snippets = CODE_SNIPPETS[language];
 		const code = faker.helpers.arrayElement(snippets);
 		const lineCount = code.split("\n").length;
-		const score = Math.round(faker.number.float({ min: 0, max: 10, fractionDigits: 1 }) * 10) / 10;
+		const score =
+			Math.round(
+				faker.number.float({ min: 0, max: 10, fractionDigits: 1 }) * 10,
+			) / 10;
 		const verdict = verdictForScore(score);
 		const roastMode = faker.datatype.boolean({ probability: 0.4 });
 
@@ -244,7 +249,9 @@ async function seed() {
 				score,
 				verdict,
 				roastComment: faker.helpers.arrayElement(ROAST_COMMENTS),
-				improvedCode: faker.datatype.boolean({ probability: 0.7 }) ? code : null,
+				improvedCode: faker.datatype.boolean({ probability: 0.7 })
+					? code
+					: null,
 				createdAt: faker.date.recent({ days: 30 }),
 			})
 			.returning({ id: roasts.id });
