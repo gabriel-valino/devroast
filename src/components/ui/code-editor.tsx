@@ -1,9 +1,13 @@
 "use client";
 
-import CodeMirror from "@uiw/react-codemirror";
 import { javascript } from "@codemirror/lang-javascript";
-import { createTheme } from "@uiw/codemirror-themes";
 import { tags as t } from "@lezer/highlight";
+import { createTheme } from "@uiw/codemirror-themes";
+import CodeMirror from "@uiw/react-codemirror";
+import { useMemo } from "react";
+
+import { getLanguageExtension } from "@/lib/codemirror-languages";
+import type { SupportedLanguage } from "@/lib/detect-language";
 
 const vesperTheme = createTheme({
 	theme: "dark",
@@ -45,16 +49,22 @@ const vesperTheme = createTheme({
 
 interface CodeEditorProps {
 	value: string;
+	language: SupportedLanguage;
 	onChange?: (value: string) => void;
 }
 
-export function CodeEditor({ value, onChange }: CodeEditorProps) {
+export function CodeEditor({ value, language, onChange }: CodeEditorProps) {
+	const extensions = useMemo(
+		() => [getLanguageExtension(language)],
+		[language],
+	);
+
 	return (
 		<CodeMirror
 			value={value}
 			onChange={onChange}
 			theme={vesperTheme}
-			extensions={[javascript()]}
+			extensions={extensions}
 			basicSetup={{
 				lineNumbers: true,
 				foldGutter: false,
