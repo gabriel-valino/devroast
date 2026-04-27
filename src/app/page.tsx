@@ -1,11 +1,9 @@
-"use client";
+export const revalidate = 60
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { CodeEditor } from "@/components/ui/code-editor";
-import { LanguageSelector } from "@/components/ui/language-selector";
+import { Suspense } from "react";
+import { HomeEditor } from "@/components/home-editor";
+import { HomeStats, HomeStatsSkeleton } from "@/components/home-stats";
 import {
 	Table,
 	TableBody,
@@ -14,25 +12,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { Toggle, ToggleLabel } from "@/components/ui/toggle";
-import { detectLanguage, type SupportedLanguage } from "@/lib/detect-language";
-
-const sampleCode = `function calculateTotal(items) {
-  var total = 0;
-  for (var i = 0; i < items.length; i++) {
-    total = total + items[i].price;
-  }
-
-  if (total > 100) {
-    console.log("discount applied");
-    total = total * 0.9;
-  }
-
-  // TODO: handle tax calculation
-  // TODO: handle currency conversion
-
-  return total;
-}`;
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 
 const leaderboardData = [
 	{
@@ -63,31 +43,8 @@ const leaderboardData = [
 	},
 ];
 
-export default function HomePage() {
-	const [code, setCode] = useState(sampleCode);
-	const [language, setLanguage] = useState<SupportedLanguage>("javascript");
-	const [isAutoDetect, setIsAutoDetect] = useState(true);
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-	function handleCodeChange(newCode: string) {
-		setCode(newCode);
-		if (isAutoDetect) {
-			if (debounceRef.current) clearTimeout(debounceRef.current);
-			debounceRef.current = setTimeout(() => {
-				setLanguage(detectLanguage(newCode));
-			}, 300);
-		}
-	}
-
-	function handleLanguageChange(lang: SupportedLanguage) {
-		setLanguage(lang);
-		setIsAutoDetect(false);
-	}
-
-	function handleLanguageReset() {
-		setIsAutoDetect(true);
-		setLanguage(detectLanguage(code));
-	}
+export default async function HomePage() {
+	await prefetch(trpc.stats.overview.queryOptions())
 
 	return (
 		<main className="flex flex-col items-center gap-8 px-10 pb-20 pt-20">
@@ -103,50 +60,13 @@ export default function HomePage() {
 				</p>
 			</section>
 
-			<div className="w-full max-w-195 overflow-hidden border border-border-primary bg-bg-input">
-				<div className="flex h-10 items-center justify-between border-border-primary border-b px-4">
-					<div className="flex items-center gap-2">
-						<span className="size-3 rounded-full bg-red-500" />
-						<span className="size-3 rounded-full bg-amber-500" />
-						<span className="size-3 rounded-full bg-emerald-500" />
-					</div>
-					<LanguageSelector
-						value={language}
-						isAuto={isAutoDetect}
-						onChange={handleLanguageChange}
-						onReset={handleLanguageReset}
-					/>
-				</div>
-				<CodeEditor
-					value={code}
-					language={language}
-					onChange={handleCodeChange}
-				/>
-			</div>
+			<HomeEditor />
 
-			<div className="flex w-full max-w-195 items-center justify-between">
-				<div className="flex items-center gap-4">
-					<Toggle defaultChecked>
-						<ToggleLabel>roast mode</ToggleLabel>
-					</Toggle>
-					<span className="font-sans text-[12px] text-text-tertiary">
-						{"// maximum sarcasm enabled"}
-					</span>
-				</div>
-				<Button
-					variant="primary"
-					disabled={!code.trim()}
-					className="disabled:cursor-not-allowed"
-				>
-					$ roast_my_code
-				</Button>
-			</div>
-
-			<div className="flex items-center gap-6 text-[12px] text-text-tertiary">
-				<span className="font-sans">2,847 codes roasted</span>
-				<span>·</span>
-				<span className="font-sans">avg score: 4.2/10</span>
-			</div>
+			<HydrateClient>
+				<Suspense fallback={<HomeStatsSkeleton />}>
+					<HomeStats />
+				</Suspense>
+			</HydrateClient>
 
 			<div className="h-8" />
 
