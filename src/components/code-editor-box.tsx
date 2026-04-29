@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import { CodeEditor } from "@/components/ui/code-editor"
-import { LanguageSelector } from "@/components/ui/language-selector"
-import type { SupportedLanguage } from "@/lib/detect-language"
+import { CodeEditor } from "@/components/ui/code-editor";
+import { LanguageSelector } from "@/components/ui/language-selector";
+import type { SupportedLanguage } from "@/lib/detect-language";
 
 interface CodeEditorBoxProps {
-	value: string
-	language: SupportedLanguage
-	isAuto: boolean
-	onChange: (value: string) => void
-	onLanguageChange: (lang: SupportedLanguage) => void
-	onLanguageReset: () => void
+	value: string;
+	language: SupportedLanguage;
+	isAuto: boolean;
+	onChange: (value: string) => void;
+	onLanguageChange: (lang: SupportedLanguage) => void;
+	onLanguageReset: () => void;
 }
 
 export function CodeEditorBox({
@@ -38,5 +38,5 @@ export function CodeEditorBox({
 			</div>
 			<CodeEditor value={value} language={language} onChange={onChange} />
 		</div>
-	)
+	);
 }

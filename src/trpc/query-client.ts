@@ -1,7 +1,7 @@
 import {
-	QueryClient,
 	defaultShouldDehydrateQuery,
-} from "@tanstack/react-query"
+	QueryClient,
+} from "@tanstack/react-query";
 
 export function makeQueryClient() {
 	return new QueryClient({
@@ -15,5 +15,5 @@ export function makeQueryClient() {
 					query.state.status === "pending",
 			},
 		},
-	})
+	});
 }

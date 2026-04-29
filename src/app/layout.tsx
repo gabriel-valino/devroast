@@ -25,23 +25,23 @@ export default function RootLayout({
 				className={`${jetbrainsMono.variable} bg-bg-page font-mono text-text-primary antialiased`}
 			>
 				<TRPCReactProvider>
-				<header className="flex h-14 items-center justify-between border-border-primary border-b px-10">
-					<Link href="/" className="flex items-center gap-2">
-						<span className="font-bold text-emerald-500 text-xl">&gt;</span>
-						<span className="font-medium text-lg text-text-primary">
-							devroast
-						</span>
-					</Link>
-					<nav className="flex items-center gap-6">
-						<Link
-							href="/leaderboard"
-							className="text-[13px] text-text-secondary transition-colors hover:text-text-primary"
-						>
-							leaderboard
+					<header className="flex h-14 items-center justify-between border-border-primary border-b px-10">
+						<Link href="/" className="flex items-center gap-2">
+							<span className="font-bold text-emerald-500 text-xl">&gt;</span>
+							<span className="font-medium text-lg text-text-primary">
+								devroast
+							</span>
 						</Link>
-					</nav>
-				</header>
-				{children}
+						<nav className="flex items-center gap-6">
+							<Link
+								href="/leaderboard"
+								className="text-[13px] text-text-secondary transition-colors hover:text-text-primary"
+							>
+								leaderboard
+							</Link>
+						</nav>
+					</header>
+					{children}
 				</TRPCReactProvider>
 			</body>
 		</html>

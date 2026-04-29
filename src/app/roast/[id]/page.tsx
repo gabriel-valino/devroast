@@ -1,10 +1,12 @@
+import { diffLines } from "diff";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { BundledLanguage } from "shiki";
-
 import { Badge } from "@/components/ui/badge";
 import { CodeBlock } from "@/components/ui/code-block";
 import { DiffLine } from "@/components/ui/diff-line";
 import { ScoreRing } from "@/components/ui/score-ring";
+import { caller } from "@/trpc/server";
 
 type Severity = "critical" | "warning" | "good";
 type Verdict =
@@ -22,80 +24,32 @@ const VERDICT_SEVERITY: Record<Verdict, Severity> = {
 	clean_code: "good",
 };
 
-interface Issue {
+const LANGUAGE_TO_SHIKI: Partial<Record<string, BundledLanguage>> = {
+	shell: "bash",
+	cpp: "cpp",
+};
+
+function toShikiLanguage(lang: string): BundledLanguage {
+	return (LANGUAGE_TO_SHIKI[lang] ?? lang) as BundledLanguage;
+}
+
+interface IssueCardProps {
 	severity: Severity;
 	title: string;
 	description: string;
 }
 
-interface RoastResult {
-	score: number;
-	verdict: Verdict;
-	roastComment: string;
-	language: BundledLanguage;
-	lineCount: number;
-	code: string;
-	issues: Issue[];
-	improvedCode: string;
-}
-
-const STATIC_ROAST: RoastResult = {
-	score: 3.5,
-	verdict: "needs_serious_help",
-	roastComment:
-		'"this code looks like it was written during a power outage... in 2005."',
-	language: "javascript",
-	lineCount: 7,
-	code: `function calculateTotal(items) {
-  var total = 0;
-  for (var i = 0; i < items.length; i++) {
-    total = total + items[i].price;
-  }
-
-  return total;
-}`,
-	issues: [
-		{
-			severity: "critical",
-			title: "using var instead of const/let",
-			description:
-				"var is function-scoped and leads to hoisting bugs. use const by default, let when reassignment is needed.",
-		},
-		{
-			severity: "warning",
-			title: "imperative loop pattern",
-			description:
-				"for loops are verbose and error-prone. use .reduce() or .map() for cleaner, functional transformations.",
-		},
-		{
-			severity: "good",
-			title: "clear naming conventions",
-			description:
-				"calculateTotal and items are descriptive, self-documenting names that communicate intent without comments.",
-		},
-		{
-			severity: "good",
-			title: "single responsibility",
-			description:
-				"the function does one thing well — calculates a total. no side effects, no mixed concerns, no hidden complexity.",
-		},
-	],
-	improvedCode: `function calculateTotal(items) {
-  return items.reduce((sum, item) => sum + item.price, 0);
-}`,
-};
-
-function IssueCard({ issue }: { issue: Issue }) {
+function IssueCard({ severity, title, description }: IssueCardProps) {
 	return (
 		<div className="flex flex-1 flex-col gap-3 border border-border-primary p-5">
-			<Badge variant={issue.severity} size="sm">
-				{issue.severity}
+			<Badge variant={severity} size="sm">
+				{severity}
 			</Badge>
 			<p className="font-mono font-medium text-[13px] text-text-primary">
-				{issue.title}
+				{title}
 			</p>
 			<p className="font-sans text-[12px] text-text-secondary leading-relaxed">
-				{issue.description}
+				{description}
 			</p>
 		</div>
 	);
@@ -118,9 +72,24 @@ export default async function RoastPage({
 }: {
 	params: Promise<{ id: string }>;
 }) {
-	await params;
-	const roast = STATIC_ROAST;
+	const { id } = await params;
+
+	const roast = await caller.roasts.getById({ id });
+	if (!roast) notFound();
+
 	const verdictSeverity = VERDICT_SEVERITY[roast.verdict];
+	const shikiLanguage = toShikiLanguage(roast.language);
+
+	type DiffLineItem = { id: string; variant: "added" | "removed" | "context"; line: string };
+	const diffLineItems: DiffLineItem[] = roast.improvedCode
+		? diffLines(roast.code, roast.improvedCode).flatMap((part, partIdx) => {
+				const variant = part.added ? "added" : part.removed ? "removed" : "context";
+				return part.value
+					.split("\n")
+					.filter((line, i, arr) => i < arr.length - 1 || line !== "")
+					.map((line, lineIdx) => ({ id: `${partIdx}-${lineIdx}`, variant, line }));
+			})
+		: [];
 
 	return (
 		<main className="flex flex-col items-center px-20 py-10">
@@ -143,15 +112,6 @@ export default async function RoastPage({
 							<span>·</span>
 							<span>{roast.lineCount} lines</span>
 						</div>
-
-						<div>
-							<button
-								type="button"
-								className="border border-border-primary px-4 py-2 text-[12px] text-text-primary transition-colors hover:bg-bg-elevated"
-							>
-								$ share_roast
-							</button>
-						</div>
 					</div>
 				</section>
 
@@ -167,7 +127,7 @@ export default async function RoastPage({
 							your_submission
 						</span>
 					</div>
-					<CodeBlock code={roast.code} lang={roast.language} />
+					<CodeBlock code={roast.code} lang={shikiLanguage} />
 				</section>
 
 				<div className="h-px bg-border-primary" />
@@ -183,59 +143,48 @@ export default async function RoastPage({
 						</span>
 					</div>
 
-					<div className="flex flex-col gap-5">
-						<div className="flex gap-5">
-							{roast.issues.slice(0, 2).map((issue) => (
-								<IssueCard key={issue.title} issue={issue} />
-							))}
-						</div>
-						<div className="flex gap-5">
-							{roast.issues.slice(2, 4).map((issue) => (
-								<IssueCard key={issue.title} issue={issue} />
-							))}
-						</div>
+					<div className="grid grid-cols-2 gap-5">
+						{roast.issues.map((issue) => (
+							<IssueCard
+								key={issue.id}
+								severity={issue.severity}
+								title={issue.title}
+								description={issue.description}
+							/>
+						))}
 					</div>
 				</section>
 
 				<div className="h-px bg-border-primary" />
 
 				{/* Suggested Fix */}
-				<section className="flex flex-col gap-6">
-					<div className="flex items-center gap-2">
-						<span className="font-bold text-[14px] text-emerald-500">
-							{"//"}
-						</span>
-						<span className="font-bold text-[14px] text-text-primary">
-							suggested_fix
-						</span>
-					</div>
-
-					<div className="overflow-hidden border border-border-primary bg-bg-input">
-						<div className="flex h-10 items-center border-border-primary border-b px-4">
-							<span className="font-mono text-[12px] font-medium text-text-secondary">
-								your_code.js → improved_code.js
+				{roast.improvedCode && (
+					<section className="flex flex-col gap-6">
+						<div className="flex items-center gap-2">
+							<span className="font-bold text-[14px] text-emerald-500">
+								{"//"}
+							</span>
+							<span className="font-bold text-[14px] text-text-primary">
+								suggested_fix
 							</span>
 						</div>
-						<div className="py-1">
-							<DiffLine variant="context">
-								{"function calculateTotal(items) {"}
-							</DiffLine>
-							<DiffLine variant="removed">{"  var total = 0;"}</DiffLine>
-							<DiffLine variant="removed">
-								{"  for (var i = 0; i < items.length; i++) {"}
-							</DiffLine>
-							<DiffLine variant="removed">
-								{"    total = total + items[i].price;"}
-							</DiffLine>
-							<DiffLine variant="removed">{"  }"}</DiffLine>
-							<DiffLine variant="removed">{"  return total;"}</DiffLine>
-							<DiffLine variant="added">
-								{"  return items.reduce((sum, item) => sum + item.price, 0);"}
-							</DiffLine>
-							<DiffLine variant="context">{"}"}</DiffLine>
+
+						<div className="overflow-hidden border border-border-primary bg-bg-input">
+							<div className="flex h-10 items-center border-border-primary border-b px-4">
+								<span className="font-mono text-[12px] font-medium text-text-secondary">
+									your_code.{roast.language} → improved_code.{roast.language}
+								</span>
+							</div>
+							<div className="py-1">
+								{diffLineItems.map((item) => (
+									<DiffLine key={item.id} variant={item.variant}>
+										{item.line}
+									</DiffLine>
+								))}
+							</div>
 						</div>
-					</div>
-				</section>
+					</section>
+				)}
 			</div>
 		</main>
 	);
