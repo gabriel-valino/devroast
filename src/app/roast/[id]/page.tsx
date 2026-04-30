@@ -61,9 +61,13 @@ export async function generateMetadata({
 	params: Promise<{ id: string }>;
 }): Promise<Metadata> {
 	const { id } = await params;
+	const roast = await caller.roasts.getById({ id });
+	if (!roast) return { title: "not found | devroast" };
+	const raw = roast.score.toFixed(1);
+	const scoreDisplay = raw.endsWith(".0") ? raw.slice(0, -2) : raw;
 	return {
-		title: "roast_results | devroast",
-		description: `Code roast results for submission ${id}. See the score, issues, and suggested improvements.`,
+		title: `${scoreDisplay}/10 · ${roast.verdict} | devroast`,
+		description: roast.roastComment,
 	};
 }
 
